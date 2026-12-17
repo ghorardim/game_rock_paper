@@ -30,8 +30,10 @@ public class SettingsModel : PageModel
         HttpContext.Session.SetString(
             "moves", JsonSerializer.Serialize(Moves)
         );
+        HttpContext.Session.Remove("computer");
+        HttpContext.Session.Remove("key");
 
-        return RedirectToPage("/Settings");
+        return RedirectToPage("/Index");
     }
 
 }

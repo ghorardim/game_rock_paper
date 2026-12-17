@@ -9,13 +9,17 @@
         {
             bool duplicate = Model.Moves.Count(m =>string.Equals(m, move, StringComparison.OrdinalIgnoreCase)) > 1;
 
-            <input type="text" name="Moves" value="@move" class="form-control mb-2 @(duplicate ? "is-invalid" : "")">
+            <div class="input-group mb-2 move-row">
+                <span class="input-group-text drag-handle">☰</span>
+                <input name="Moves" value="@move" class="form-control @(duplicate ? "is-invalid" : "")">
+            </div>
         }
     </div>
     <button type="button" class="btn btn-primary" onclick="addMoves()">+ Add 2 Moves</button>
     <button type="button" class="btn btn-danger" onclick="removeMoves()">Remove 2 Moves</button>
     <button class="btn btn-success">Save Settings</button>
 </form>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
 <script>
     function addMoves() {
         const names = ["Fire", "Water", "Thunder", "Osiris", "Borg"];
@@ -36,16 +40,26 @@
             input.name = "Moves";
             input.className = "form-control mb-2";
 
-            document.getElementById("moveList").appendChild(input);
+            const row = document.createElement("div");
+            row.className = "input-group mb-2 move-row";
+            row.innerHTML = '<span class="input-group-text drag-handle">☰</span>';
+            input.className = "form-control";
+            row.appendChild(input);
+            document.getElementById("moveList").appendChild(row);
         }
     }
 
     function removeMoves() {
-        const inputs = document.querySelectorAll('#moveList input');
+        const inputs = document.querySelectorAll("#moveList .move-row");
 
         if (inputs.length >= 5) {
             inputs[inputs.length - 1].remove();
             inputs[inputs.length - 2].remove();
         }
     }
+
+    new Sortable(document.getElementById("moveList"), {
+        animation: 150,
+        handle: ".drag-handle"
+    });
 </script>
