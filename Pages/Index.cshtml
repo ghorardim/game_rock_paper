@@ -1,0 +1,58 @@
+﻿@page
+@model IndexModel
+
+<div class="container text-center mt-5">
+    <h1>Rock Paper Scissors</h1>
+    <p>Choose your move</p>
+    <p>HMAC: @Model.Hmac</p>
+
+    @if (!string.IsNullOrEmpty(Model.RevealedKey))
+    {
+        <p>Secret Key: @Model.RevealedKey</p>
+        <button type="button" class="btn btn-info"
+                id="verifyBtn"
+                data-key="@Model.RevealedKey"
+                data-move="@Model.ComputerMove"
+                data-hmac="@Model.Hmac"
+                onclick="verifyHmac()">
+            Verify HMAC
+        </button>
+
+        <p id="verificationResult"></p>
+    }
+
+    <a href="/" class="btn btn-success">New Round</a>
+
+    <form method="post">
+        <input type="hidden" name="commitment" value="@Model.Hmac">
+        @for (int i = 0; i < Model.Moves.Length; i++)
+        {
+            <button class="btn btn-primary" name="player" value="@i" disabled="@(!string.IsNullOrEmpty(Model.RevealedKey))">
+                @Model.Moves[i]
+            </button>
+        }
+    </form>
+
+    <p>@Model.Result</p>
+</div>
+<script>
+async function verifyHmac() {
+    const btn = document.getElementById("verifyBtn");
+    const key = Uint8Array.from(
+        btn.dataset.key.match(/../g),
+        hex => parseInt(hex, 16)
+    );
+
+    const cryptoKey = await crypto.subtle.importKey(
+        "raw", key,
+        { name: "HMAC", hash: "SHA-256" },
+        false, ["sign"]
+    );
+
+    const message = new TextEncoder().encode(btn.dataset.move);
+    const hash = await crypto.subtle.sign("HMAC", cryptoKey, message);
+    const hex = Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+
+    document.getElementById("verificationResult").textContent = (hex === btn.dataset.hmac) ? "Verified ✓" : "Verification failed";
+}
+</script>
