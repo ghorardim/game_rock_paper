@@ -2,12 +2,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 
 namespace game_rock_paper.Pages;
 
 public class IndexModel : PageModel
 {
-    public string[] Moves { get; set; } = { "Rock", "Paper", "Scissors", "Fire", "Water" };
+    public string[] Moves { get; set; } = { "Rock", "Paper", "Scissors"};
     public string Result { get; set; } = "";
     public string Hmac { get; set; } = "";
     public string RevealedKey { get; set; } = "";
@@ -19,7 +20,14 @@ public class IndexModel : PageModel
         else if (distance <= n / 2) return "Win";
         else return "Loss";
     }
+
+    private void LoadMoves(){
+        var saved = HttpContext.Session.GetString("moves");
+
+        if (saved != null) Moves = JsonSerializer.Deserialize<string[]>(saved)!;
+    }
     public void OnPost(int? player, string? commitment){
+        LoadMoves();
         var computer = HttpContext.Session.GetInt32("computer");
         var key = HttpContext.Session.GetString("key");
 
@@ -48,6 +56,7 @@ public class IndexModel : PageModel
         HttpContext.Session.Remove("key");
     }
     public void OnGet(){
+        LoadMoves();
         int computer = RandomNumberGenerator.GetInt32(Moves.Length);
         byte[] key = RandomNumberGenerator.GetBytes(32);
         byte[] message = Encoding.UTF8.GetBytes(Moves[computer]);

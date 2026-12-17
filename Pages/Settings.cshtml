@@ -1,0 +1,51 @@
+@page
+@model SettingsModel
+
+<h1>Game Settings</h1>
+<p class="text-danger">@Model.Error</p>
+<form method="post">
+    <div id="moveList">
+        @foreach (var move in Model.Moves)
+        {
+            bool duplicate = Model.Moves.Count(m =>string.Equals(m, move, StringComparison.OrdinalIgnoreCase)) > 1;
+
+            <input type="text" name="Moves" value="@move" class="form-control mb-2 @(duplicate ? "is-invalid" : "")">
+        }
+    </div>
+    <button type="button" class="btn btn-primary" onclick="addMoves()">+ Add 2 Moves</button>
+    <button type="button" class="btn btn-danger" onclick="removeMoves()">Remove 2 Moves</button>
+    <button class="btn btn-success">Save Settings</button>
+</form>
+<script>
+    function addMoves() {
+        const names = ["Fire", "Water", "Thunder", "Osiris", "Borg"];
+
+        for (let i = 0; i < 2; i++) {
+            const input = document.createElement("input");
+            const used = Array.from(document.querySelectorAll("#moveList input")).map(x => x.value.trim().toLowerCase());
+
+            let name = names[Math.floor(Math.random() * names.length)];
+            let title = name;
+            let n = 2;
+
+            while (used.includes(title.toLowerCase())) {
+                title = name + " " + n++;
+            }
+
+            input.value = title;
+            input.name = "Moves";
+            input.className = "form-control mb-2";
+
+            document.getElementById("moveList").appendChild(input);
+        }
+    }
+
+    function removeMoves() {
+        const inputs = document.querySelectorAll('#moveList input');
+
+        if (inputs.length >= 5) {
+            inputs[inputs.length - 1].remove();
+            inputs[inputs.length - 2].remove();
+        }
+    }
+</script>
