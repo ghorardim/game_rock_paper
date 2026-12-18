@@ -10,6 +10,7 @@ public class IndexModel : PageModel
 {
     public string[] Moves { get; set; } = { "Rock", "Paper", "Scissors"};
     public string Result { get; set; } = "";
+    public string Outcome { get; set; } = "";
     public string Hmac { get; set; } = "";
     public string RevealedKey { get; set; } = "";
     public string ComputerMove { get; set; } = "";
@@ -48,9 +49,8 @@ public class IndexModel : PageModel
         RevealedKey = key;
         ComputerMove = Moves[computer.Value];
 
-        string outcome = GetResult(player.Value, computer.Value, Moves.Length);
-
-        Result = $"You: {Moves[player.Value]}, Computer: {Moves[computer.Value]}, Result: {outcome}";
+        Outcome = GetResult(player.Value, computer.Value, Moves.Length);
+        Result = $"You: {Moves[player.Value]}, Computer: {Moves[computer.Value]}, Result: {Outcome}";
 
         HttpContext.Session.Remove("computer");
         HttpContext.Session.Remove("key");

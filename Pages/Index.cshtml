@@ -1,40 +1,42 @@
 ﻿@page
 @model IndexModel
 
-<div class="container text-center mt-5">
-    <h1>Rock Paper Scissors</h1>
-    <p>Choose your move</p>
-    <p>HMAC: @Model.Hmac</p>
+<div class="game-card text-center">
+    <div class="container text-center mt-5">
+        <h1>Rock Paper Scissors</h1>
+        <p>Choose your move</p>
+        <p class="hash-text">HMAC: @Model.Hmac</p>
 
-    @if (!string.IsNullOrEmpty(Model.RevealedKey))
-    {
-        <p>Secret Key: @Model.RevealedKey</p>
-        <button type="button" class="btn btn-info"
-                id="verifyBtn"
-                data-key="@Model.RevealedKey"
-                data-move="@Model.ComputerMove"
-                data-hmac="@Model.Hmac"
-                onclick="verifyHmac()">
-            Verify HMAC
-        </button>
-
-        <p id="verificationResult"></p>
-    }
-
-    <a href="/" class="btn btn-success">New Round</a>
-    <a asp-page="/Settings" class="btn btn-outline-secondary">⚙ Settings</a>
-
-    <form method="post">
-        <input type="hidden" name="commitment" value="@Model.Hmac">
-        @for (int i = 0; i < Model.Moves.Length; i++)
+        @if (!string.IsNullOrEmpty(Model.RevealedKey))
         {
-            <button class="btn btn-primary" name="player" value="@i" disabled="@(!string.IsNullOrEmpty(Model.RevealedKey))">
-                @Model.Moves[i]
+            <p class="hash-text">Secret Key: @Model.RevealedKey</p>
+            <button type="button" class="btn btn-info"
+                    id="verifyBtn"
+                    data-key="@Model.RevealedKey"
+                    data-move="@Model.ComputerMove"
+                    data-hmac="@Model.Hmac"
+                    onclick="verifyHmac()">
+                Verify HMAC
             </button>
-        }
-    </form>
 
-    <p>@Model.Result</p>
+            <p id="verificationResult"></p>
+        }
+
+        <a href="/" class="btn btn-success">New Round</a>
+        <a asp-page="/Settings" class="btn btn-outline-secondary">⚙ Settings</a>
+
+        <form method="post">
+            <input type="hidden" name="commitment" value="@Model.Hmac">
+            @for (int i = 0; i < Model.Moves.Length; i++)
+            {
+                <button class="btn move-btn" name="player" value="@i" disabled="@(!string.IsNullOrEmpty(Model.RevealedKey))">
+                    @Model.Moves[i]
+                </button>
+            }
+        </form>
+
+        <p class="game-result @Model.Outcome.ToLowerInvariant()">@Model.Result</p>
+    </div>
 </div>
 <script>
 async function verifyHmac() {

@@ -29,3 +29,69 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+.game-card {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 40px;
+    background: #111827;
+    color: white;
+    border-radius: 20px;
+}
+
+.move-btn {
+    background: #6366f1;
+    color: white;
+    border-radius: 12px;
+    padding: 14px 26px;
+    margin: 6px;
+}
+
+.move-btn:hover {
+    background: #818cf8;
+    color: white;
+}
+
+.hash-text {
+    background: #1f2937;
+    padding: 12px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    font-family: monospace;
+}
+
+.move-btn {
+    min-width: 130px;
+    min-height: 65px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.hash-text {
+    font-size: 12px;
+}
+
+.game-result:not(:empty) {
+    background: #1e293b;
+    color: #38bdf8;
+    padding: 20px;
+    border-radius: 12px;
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+.game-result.win:not(:empty) {
+    background: #14532d;
+    color: #86efac;
+}
+
+.game-result.lose:not(:empty) {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+.game-result.draw:not(:empty) {
+    background: #713f12;
+    color: #fde047;
+}
