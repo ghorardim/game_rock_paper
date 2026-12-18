@@ -86,7 +86,7 @@ body {
     color: #86efac;
 }
 
-.game-result.lose:not(:empty) {
+.game-result.loss:not(:empty) {
     background: #7f1d1d;
     color: #fca5a5;
 }
