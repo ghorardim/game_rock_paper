@@ -15,37 +15,51 @@
             </div>
         }
     </div>
-    <button type="button" class="btn btn-primary" onclick="addMoves()">+ Add 2 Moves</button>
+    <button type="button" class="btn btn-primary" onclick="addMoves(this)">+ Add 2 Moves</button>
     <button type="button" class="btn btn-danger" onclick="removeMoves()">Remove 2 Moves</button>
     <button class="btn btn-success">Save Settings</button>
 </form>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
 <script>
-    function addMoves() {
-        const names = ["Fire", "Water", "Thunder", "Osiris", "Borg"];
+    async function addMoves(button) {
+        button.disabled = true;
 
-        for (let i = 0; i < 2; i++) {
-            const input = document.createElement("input");
-            const used = Array.from(document.querySelectorAll("#moveList input")).map(x => x.value.trim().toLowerCase());
+        try {
+            const used = Array.from(document.querySelectorAll("#moveList input")).map(x => x.value.trim());
+            const token = button.form.querySelector('[name="__RequestVerificationToken"]').value;
+            const response = await fetch("?handler=GenerateMoves", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "RequestVerificationToken": token
+                },
+                body: JSON.stringify(used)
+            });
 
-            let name = names[Math.floor(Math.random() * names.length)];
-            let title = name;
-            let n = 2;
-
-            while (used.includes(title.toLowerCase())) {
-                title = name + " " + n++;
+            if (!response.ok) {
+                throw new Error("Name generation failed");
             }
 
-            input.value = title;
-            input.name = "Moves";
-            input.className = "form-control mb-2";
+            const names = await response.json();
 
-            const row = document.createElement("div");
-            row.className = "input-group mb-2 move-row";
-            row.innerHTML = '<span class="input-group-text drag-handle">☰</span>';
-            input.className = "form-control";
-            row.appendChild(input);
-            document.getElementById("moveList").appendChild(row);
+            for (const name of names) {
+                const input = document.createElement("input");
+
+                input.value = name;
+                input.name = "Moves";
+                input.className = "form-control";
+
+                const row = document.createElement("div");
+                row.className = "input-group mb-2 move-row";
+                row.innerHTML = '<span class="input-group-text drag-handle">☰</span>';
+
+                row.appendChild(input);
+                document.getElementById("moveList").appendChild(row);
+            }
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            button.disabled = false;
         }
     }
 

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
+using Syllabore;
 
 namespace game_rock_paper.Pages;
 
@@ -12,6 +13,23 @@ public class SettingsModel : PageModel
     public void OnGet(){
         var saved = HttpContext.Session.GetString("moves");
         if (saved != null) Moves = JsonSerializer.Deserialize<string[]>(saved)!;
+    }
+
+    public IActionResult OnPostGenerateMoves([FromBody] string[] existingNames){
+        if (existingNames == null)return BadRequest();
+
+        var generator = new NameGenerator();
+        var used = new HashSet<string>(existingNames.Select(x => (x ?? "").Trim()),StringComparer.OrdinalIgnoreCase);
+        var names = new List<string>();
+
+        for (int i = 0; i < 500 && names.Count < 2; i++){
+            string name = generator.Next().Trim();
+            if (!string.IsNullOrWhiteSpace(name) && used.Add(name)) names.Add(name);
+        }
+
+        if (names.Count < 2) return StatusCode(503);
+
+        return new JsonResult(names);
     }
 
     public IActionResult OnPost(string[] moves){
