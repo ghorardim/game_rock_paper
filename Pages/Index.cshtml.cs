@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using game_rock_paper.Services;
 
 namespace game_rock_paper.Pages;
 
@@ -14,13 +15,6 @@ public class IndexModel : PageModel
     public string Hmac { get; set; } = "";
     public string RevealedKey { get; set; } = "";
     public string ComputerMove { get; set; } = "";
-
-    string GetResult(int player, int computer, int n){
-        int distance = (player - computer + n) % n;
-        if (distance == 0) return "Draw";
-        else if (distance <= n / 2) return "Win";
-        else return "Loss";
-    }
 
     private void LoadMoves(){
         var saved = HttpContext.Session.GetString("moves");
@@ -49,7 +43,7 @@ public class IndexModel : PageModel
         RevealedKey = key;
         ComputerMove = Moves[computer.Value];
 
-        Outcome = GetResult(player.Value, computer.Value, Moves.Length);
+        Outcome = GameRules.GetResult(player.Value, computer.Value, Moves.Length);
         Result = $"You: {Moves[player.Value]}, Computer: {Moves[computer.Value]}, Result: {Outcome}";
 
         HttpContext.Session.Remove("computer");
