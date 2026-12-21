@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using game_rock_paper.Services;
+using System.Threading.RateLimiting;
 
 namespace game_rock_paper.Pages;
 
@@ -15,6 +16,11 @@ public class IndexModel : PageModel
     public string Hmac { get; set; } = "";
     public string RevealedKey { get; set; } = "";
     public string ComputerMove { get; set; } = "";
+    private readonly AiHelpService _aiHelpService;
+
+    public IndexModel(AiHelpService aiHelpService){
+        _aiHelpService = aiHelpService;
+    }
 
     private void LoadMoves(){
         var saved = HttpContext.Session.GetString("moves");
@@ -59,5 +65,28 @@ public class IndexModel : PageModel
 
         HttpContext.Session.SetInt32("computer", computer);
         HttpContext.Session.SetString("key", Convert.ToHexString(key));
+    }
+
+    public async Task<IActionResult> OnPostAskAiAsync([FromForm] string? question, [FromServices] PartitionedRateLimiter<string> limiter){
+        if (string.IsNullOrWhiteSpace(question)){
+            return BadRequest("Please enter a question.");
+        }
+
+        using var lease = limiter.AttemptAcquire(HttpContext.Session.Id);
+
+        if (!lease.IsAcquired){
+            return new JsonResult(new
+            {
+                answer = "Too many questions. Please try again in a minute."
+            })
+            {
+                StatusCode = 429
+            };
+        }
+
+        LoadMoves();
+
+        var answer = await _aiHelpService.AskAsync(question, Moves);
+        return new JsonResult(new { answer });
     }
 }

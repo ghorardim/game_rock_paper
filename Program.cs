@@ -1,12 +1,29 @@
+using game_rock_paper.Services;
+using System.Threading.RateLimiting;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession();
+builder.Services.AddHttpClient<AiHelpService>();
+builder.Services.AddSingleton<PartitionedRateLimiter<string>>(
+    _ => PartitionedRateLimiter.Create<string, string>(
+        sessionId => RateLimitPartition.GetFixedWindowLimiter(
+            sessionId,
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }
+        )
+    )
+);
 
 var app = builder.Build();
-
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {

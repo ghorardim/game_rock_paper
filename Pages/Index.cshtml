@@ -38,6 +38,33 @@
         <p class="game-result @Model.Outcome.ToLowerInvariant()">@Model.Result</p>
     </div>
 </div>
+<div class="chat-card">
+
+    <h4>🚀 AI Game Assistant</h4>
+
+    <div id="chatMessages" class="chat-messages">
+        <div class="bot-message">
+            Hi! Ask me anything about the game.
+        </div>
+    </div>
+
+    <form id="chatForm" method="post" asp-page-handler="AskAi">
+
+        <div class="input-group">
+            <input type="text"
+                   id="question"
+                   name="question"
+                   class="form-control"
+                   placeholder="Ask about the game..."
+                   aria-label="Your question"
+                   required>
+
+            <button type="submit" id="sendBtn" class="btn btn-primary">Send</button>
+        </div>
+
+    </form>
+
+</div>
 <script>
 async function verifyHmac() {
     const btn = document.getElementById("verifyBtn");
@@ -58,4 +85,68 @@ async function verifyHmac() {
 
     document.getElementById("verificationResult").textContent = (hex === btn.dataset.hmac) ? "Verified ✓" : "Verification failed";
 }
+</script>
+<script>
+    const chatForm = document.getElementById("chatForm");
+    const chatMessages = document.getElementById("chatMessages");
+    const question = document.getElementById("question");
+    const sendBtn = document.getElementById("sendBtn");
+
+    function addMessage(text, className) {
+        const message = document.createElement("div");
+
+        message.className = className;
+        message.textContent = text;
+
+        chatMessages.appendChild(message);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        return message;
+    }
+
+    chatForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const text = question.value.trim();
+
+        if (!text || sendBtn.disabled) return;
+
+        const formData = new FormData(chatForm);
+
+        addMessage(text, "user-message");
+
+        question.value = "";
+        sendBtn.disabled = true;
+
+        const loading = addMessage("Thinking...", "bot-message");
+
+        try {
+            const response = await fetch(chatForm.action, {
+                method: "POST",
+                body: formData
+            });
+
+            if (response.status === 429) {
+                const data = await response.json();
+                loading.textContent = data.answer;
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("Request failed");
+            }
+
+            const data = await response.json();
+
+            loading.textContent = data.answer;
+        }
+        catch (error) {
+            loading.textContent = "Something went wrong. Try again.";
+        }
+        finally {
+            sendBtn.disabled = false;
+            question.focus();
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    });
 </script>

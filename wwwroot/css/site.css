@@ -95,3 +95,100 @@ body {
     background: #713f12;
     color: #fde047;
 }
+
+/* Chatbot Container */
+.chat-card {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 25px;
+    background: #111827;
+    color: white;
+    border-radius: 20px;
+}
+
+.chat-card h4 {
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+/* Message Area */
+.chat-messages {
+    height: 250px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+    background: #0f172a;
+    border-radius: 12px;
+}
+
+/* Common Message Design */
+.bot-message,
+.user-message {
+    max-width: 80%;
+    padding: 12px 16px;
+    border-radius: 15px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* AI Message */
+.bot-message {
+    background: #1e293b;
+    color: #e2e8f0;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+}
+
+/* User Message */
+.user-message {
+    background: #6366f1;
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+
+/* Question Input */
+.chat-card .form-control {
+    background: #1f2937;
+    border: 1px solid #374151;
+    color: white;
+    padding: 12px;
+    border-radius: 12px;
+}
+
+.chat-card .form-control::placeholder {
+    color: #9ca3af;
+}
+
+.chat-card .form-control:focus {
+    border-color: #818cf8;
+    box-shadow: none;
+}
+
+/* Send Button */
+#sendBtn {
+    background: #6366f1;
+    border: none;
+    padding: 12px 24px;
+    font-weight: bold;
+    border-radius: 0 12px 12px 0;
+}
+
+#sendBtn:hover {
+    background: #4f46e5;
+}
+
+/* Mobile Responsive */
+@media (max-width: 576px) {
+    .chat-card {
+        padding: 15px;
+    }
+
+    .bot-message,
+    .user-message {
+        max-width: 90%;
+    }
+}
